@@ -20,6 +20,12 @@
     font-size: 0.84em;
 }
 
+.tab_item.focus .discount_block .discount_final_price,
+.tab_item.focus .discount_block .discount_original_price,
+.tab_item.focus .discount_block .sc-converted-price {
+    color: #263645;
+}
+
 .sc-price-block {
     display: inline-flex;
     flex-direction: column;
