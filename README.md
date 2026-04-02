@@ -1,6 +1,6 @@
-# Steam Converter
+# Steam Currency Converter
 
-Steam Converter merges the existing Steam and SteamDB userscript behavior into a single Manifest V3 Chrome extension. The first release performs manual USD -> TRY conversion on supported Steam store surfaces and SteamDB sales tables, while keeping the settings model ready for additional currencies and UI languages.
+Steam Currency Converter merges the existing Steam and SteamDB userscript behavior into a single Manifest V3 Chrome extension. The first release performs manual USD -> TRY conversion on supported Steam store surfaces and SteamDB sales tables, while keeping the settings model ready for additional currencies and UI languages.
 
 ## Current scope
 
@@ -52,7 +52,7 @@ Run these commands after you are ready to create the local repository history:
 ```powershell
 git init
 git add .
-git commit -m "feat: initial Steam Converter extension"
+git commit -m "feat: initial Steam Currency Converter extension"
 git branch -M main
 git remote add origin <your-github-repo-url>
 git push -u origin main

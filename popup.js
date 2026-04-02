@@ -1,5 +1,5 @@
 (function bootstrapPopup(root) {
-    const namespace = root.SteamConverter;
+    const namespace = root.SteamCurrencyConverter;
 
     if (!namespace || !namespace.settingsPage) {
         return;

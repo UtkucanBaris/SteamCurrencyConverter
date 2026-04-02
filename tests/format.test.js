@@ -1,16 +1,16 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-globalThis.SteamConverter = {};
+globalThis.SteamCurrencyConverter = {};
 
 const constants = require('../shared/constants.js');
-globalThis.SteamConverter.constants = constants;
+globalThis.SteamCurrencyConverter.constants = constants;
 
 const currency = require('../shared/currency.js');
-globalThis.SteamConverter.currency = currency;
+globalThis.SteamCurrencyConverter.currency = currency;
 
 const format = require('../shared/format.js');
-globalThis.SteamConverter.format = format;
+globalThis.SteamCurrencyConverter.format = format;
 
 const settings = require('../shared/settings.js');
 

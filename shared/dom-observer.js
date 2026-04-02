@@ -1,8 +1,8 @@
 (function attachDomObserver(root, factory) {
     const api = factory(root);
 
-    root.SteamConverter = root.SteamConverter || {};
-    root.SteamConverter.domObserver = api;
+    root.SteamCurrencyConverter = root.SteamCurrencyConverter || {};
+    root.SteamCurrencyConverter.domObserver = api;
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;

@@ -1,16 +1,16 @@
 (function attachSettings(root, factory) {
     const api = factory(root);
 
-    root.SteamConverter = root.SteamConverter || {};
-    root.SteamConverter.settings = api;
+    root.SteamCurrencyConverter = root.SteamCurrencyConverter || {};
+    root.SteamCurrencyConverter.settings = api;
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function createSettings(root) {
-    const constants = root.SteamConverter && root.SteamConverter.constants;
-    const currency = root.SteamConverter && root.SteamConverter.currency;
-    const format = root.SteamConverter && root.SteamConverter.format;
+    const constants = root.SteamCurrencyConverter && root.SteamCurrencyConverter.constants;
+    const currency = root.SteamCurrencyConverter && root.SteamCurrencyConverter.currency;
+    const format = root.SteamCurrencyConverter && root.SteamCurrencyConverter.format;
 
     function clone(value) {
         return JSON.parse(JSON.stringify(value));

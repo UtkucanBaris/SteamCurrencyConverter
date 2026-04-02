@@ -1,8 +1,8 @@
 (function attachI18n(root, factory) {
     const api = factory(root);
 
-    root.SteamConverter = root.SteamConverter || {};
-    root.SteamConverter.i18n = api;
+    root.SteamCurrencyConverter = root.SteamCurrencyConverter || {};
+    root.SteamCurrencyConverter.i18n = api;
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
@@ -10,7 +10,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function createI18n(root) {
     const MESSAGES = Object.freeze({
         tr: Object.freeze({
-            appTitle: 'Steam Converter',
+            appTitle: 'Steam Currency Converter',
             popupSubtitle: 'Steam ve SteamDB fiyatlarını tek panelden yönet. Hedef para birimini seç, kuru güncelle ve açık sayfalara uygula.',
             optionsSubtitle: 'Hedef para birimi, tek manuel kur ve özel sembol ayarlarını bu sayfadan yönet.',
             summaryEyebrow: 'Aktif Kur',
@@ -56,7 +56,7 @@
             languageOptionEn: 'English'
         }),
         en: Object.freeze({
-            appTitle: 'Steam Converter',
+            appTitle: 'Steam Currency Converter',
             popupSubtitle: 'Manage Steam and SteamDB prices from one panel. Choose a target currency, update the rate, and apply it instantly.',
             optionsSubtitle: 'Control the target currency, single manual rate, and custom symbol settings from one page.',
             summaryEyebrow: 'Current Rate',

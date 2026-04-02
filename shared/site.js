@@ -1,8 +1,8 @@
 (function attachSite(root, factory) {
     const api = factory(root);
 
-    root.SteamConverter = root.SteamConverter || {};
-    root.SteamConverter.site = api;
+    root.SteamCurrencyConverter = root.SteamCurrencyConverter || {};
+    root.SteamCurrencyConverter.site = api;
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
@@ -29,7 +29,7 @@
         }
 
         if (root.chrome && root.chrome.runtime && typeof root.chrome.runtime.sendMessage === 'function') {
-            root.chrome.runtime.sendMessage({ type: 'steam-converter:open-options' });
+            root.chrome.runtime.sendMessage({ type: 'steam-currency-converter:open-options' });
             return;
         }
 

@@ -1,8 +1,8 @@
 (function attachConstants(root, factory) {
     const api = factory();
 
-    root.SteamConverter = root.SteamConverter || {};
-    root.SteamConverter.constants = api;
+    root.SteamCurrencyConverter = root.SteamCurrencyConverter || {};
+    root.SteamCurrencyConverter.constants = api;
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;

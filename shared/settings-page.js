@@ -1,14 +1,14 @@
 (function attachSettingsPage(root, factory) {
     const api = factory(root);
 
-    root.SteamConverter = root.SteamConverter || {};
-    root.SteamConverter.settingsPage = api;
+    root.SteamCurrencyConverter = root.SteamCurrencyConverter || {};
+    root.SteamCurrencyConverter.settingsPage = api;
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function createSettingsPage(root) {
-    const namespace = root.SteamConverter;
+    const namespace = root.SteamCurrencyConverter;
 
     function getElements(documentNode) {
         return {

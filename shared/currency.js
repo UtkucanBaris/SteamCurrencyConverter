@@ -1,14 +1,14 @@
 (function attachCurrency(root, factory) {
     const api = factory(root);
 
-    root.SteamConverter = root.SteamConverter || {};
-    root.SteamConverter.currency = api;
+    root.SteamCurrencyConverter = root.SteamCurrencyConverter || {};
+    root.SteamCurrencyConverter.currency = api;
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function createCurrency(root) {
-    const constants = root.SteamConverter && root.SteamConverter.constants;
+    const constants = root.SteamCurrencyConverter && root.SteamCurrencyConverter.constants;
 
     const CURRENCIES = Object.freeze({
         USD: Object.freeze({

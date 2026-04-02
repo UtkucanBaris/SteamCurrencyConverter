@@ -38,20 +38,20 @@ function teardownDom() {
     delete globalThis.cancelAnimationFrame;
     delete globalThis.open;
     delete globalThis.chrome;
-    delete globalThis.SteamConverter;
+    delete globalThis.SteamCurrencyConverter;
 }
 
 function loadSharedRuntime() {
-    globalThis.SteamConverter = {};
-    globalThis.SteamConverter.constants = loadFresh('../shared/constants.js');
-    globalThis.SteamConverter.currency = loadFresh('../shared/currency.js');
-    globalThis.SteamConverter.format = loadFresh('../shared/format.js');
+    globalThis.SteamCurrencyConverter = {};
+    globalThis.SteamCurrencyConverter.constants = loadFresh('../shared/constants.js');
+    globalThis.SteamCurrencyConverter.currency = loadFresh('../shared/currency.js');
+    globalThis.SteamCurrencyConverter.format = loadFresh('../shared/format.js');
     const settingsModule = loadFresh('../shared/settings.js');
-    globalThis.SteamConverter.i18n = loadFresh('../shared/i18n.js');
-    globalThis.SteamConverter.site = {
+    globalThis.SteamCurrencyConverter.i18n = loadFresh('../shared/i18n.js');
+    globalThis.SteamCurrencyConverter.site = {
         openOptionsPage() {}
     };
-    globalThis.SteamConverter.domObserver = {
+    globalThis.SteamCurrencyConverter.domObserver = {
         watchDom() {
             return null;
         }
@@ -75,7 +75,7 @@ test('steam content converts prices once and restores original html when convers
         rates: { TRY: 39 }
     });
 
-    globalThis.SteamConverter.settings = {
+    globalThis.SteamCurrencyConverter.settings = {
         getDefaultSettings: settingsModule.getDefaultSettings,
         normalizeSettings: settingsModule.normalizeSettings,
         getRate: settingsModule.getRate,
@@ -113,7 +113,7 @@ test('steam content parses KR formatted prices when the selected source currency
     createDom('<!doctype html><body><div class="discount_final_price">326,24 kr</div></body>', 'https://store.steampowered.com/bundle/20');
     const { settingsModule } = loadSharedRuntime();
 
-    globalThis.SteamConverter.settings = {
+    globalThis.SteamCurrencyConverter.settings = {
         getDefaultSettings: settingsModule.getDefaultSettings,
         normalizeSettings: settingsModule.normalizeSettings,
         getRate: settingsModule.getRate,
@@ -171,7 +171,7 @@ test('steamdb content converts the detected price column and injects the header 
     </body>`, 'https://steamdb.info/sales');
     const { settingsModule } = loadSharedRuntime();
 
-    globalThis.SteamConverter.settings = {
+    globalThis.SteamCurrencyConverter.settings = {
         getDefaultSettings: settingsModule.getDefaultSettings,
         normalizeSettings: settingsModule.normalizeSettings,
         getRate: settingsModule.getRate,
@@ -220,7 +220,7 @@ test('settings page validates invalid rates and saves valid changes', async () =
     const { settingsModule } = loadSharedRuntime();
     const savedPayloads = [];
 
-    globalThis.SteamConverter.settings = {
+    globalThis.SteamCurrencyConverter.settings = {
         getDefaultSettings: settingsModule.getDefaultSettings,
         normalizeSettings: settingsModule.normalizeSettings,
         getRate: settingsModule.getRate,
@@ -245,9 +245,9 @@ test('settings page validates invalid rates and saves valid changes', async () =
         }
     };
 
-    globalThis.SteamConverter.settingsPage = loadFresh('../shared/settings-page.js');
+    globalThis.SteamCurrencyConverter.settingsPage = loadFresh('../shared/settings-page.js');
 
-    await globalThis.SteamConverter.settingsPage.mountSettingsPage({ pageType: 'popup' });
+    await globalThis.SteamCurrencyConverter.settingsPage.mountSettingsPage({ pageType: 'popup' });
 
     const form = document.getElementById('settingsForm');
     const languageSelect = document.getElementById('languageSelect');
@@ -295,7 +295,7 @@ test('settings page saves custom target settings and pair rate', async () => {
     const { settingsModule } = loadSharedRuntime();
     const savedPayloads = [];
 
-    globalThis.SteamConverter.settings = {
+    globalThis.SteamCurrencyConverter.settings = {
         getDefaultSettings: settingsModule.getDefaultSettings,
         normalizeSettings: settingsModule.normalizeSettings,
         getRate: settingsModule.getRate,
@@ -322,9 +322,9 @@ test('settings page saves custom target settings and pair rate', async () => {
     };
 
     globalThis.chrome = { runtime: { openOptionsPage() {} } };
-    globalThis.SteamConverter.settingsPage = loadFresh('../shared/settings-page.js');
+    globalThis.SteamCurrencyConverter.settingsPage = loadFresh('../shared/settings-page.js');
 
-    await globalThis.SteamConverter.settingsPage.mountSettingsPage({ pageType: 'options' });
+    await globalThis.SteamCurrencyConverter.settingsPage.mountSettingsPage({ pageType: 'options' });
 
     document.getElementById('targetCurrency').value = 'CUSTOM';
     document.getElementById('targetCurrency').dispatchEvent(new window.Event('change', { bubbles: true }));

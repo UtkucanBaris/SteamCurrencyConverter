@@ -1,14 +1,14 @@
 (function attachFormat(root, factory) {
     const api = factory(root);
 
-    root.SteamConverter = root.SteamConverter || {};
-    root.SteamConverter.format = api;
+    root.SteamCurrencyConverter = root.SteamCurrencyConverter || {};
+    root.SteamCurrencyConverter.format = api;
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
     }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function createFormat(root) {
-    const currency = root.SteamConverter && root.SteamConverter.currency;
+    const currency = root.SteamCurrencyConverter && root.SteamCurrencyConverter.currency;
 
     function escapeRegExp(value) {
         return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
