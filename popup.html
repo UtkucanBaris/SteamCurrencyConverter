@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Steam Converter</title>
+    <link rel="stylesheet" href="styles/ui.css">
+</head>
+<body class="sc-ui sc-ui--popup">
+    <main class="sc-shell">
+        <section class="sc-hero">
+            <div class="sc-badge" id="pageBadge"></div>
+            <h1 class="sc-title" data-i18n="appTitle"></h1>
+            <p class="sc-subtitle" data-i18n="popupSubtitle"></p>
+        </section>
+
+        <section class="sc-card sc-card--status">
+            <p class="sc-eyebrow" data-i18n="summaryEyebrow"></p>
+            <p class="sc-preview" id="pairPreview"></p>
+            <p class="sc-muted" id="ratePreview"></p>
+            <p class="sc-support" id="supportMessage"></p>
+        </section>
+
+        <section class="sc-card">
+            <form class="sc-form" id="settingsForm">
+                <div class="sc-card sc-card--subtle">
+                    <p class="sc-eyebrow" data-i18n="autoSourceLabel"></p>
+                    <p class="sc-copy" data-i18n="autoSourceHint"></p>
+                </div>
+
+                <label class="sc-field" for="targetCurrency">
+                    <span class="sc-field-label" data-i18n="targetCurrencyLabel"></span>
+                    <select class="sc-select" id="targetCurrency" name="targetCurrency"></select>
+                    <span class="sc-field-hint" data-i18n="targetCurrencyHint"></span>
+                </label>
+
+                <label class="sc-field" for="rateInput">
+                    <span class="sc-field-label" data-i18n="manualRateLabel"></span>
+                    <input class="sc-input" id="rateInput" name="rate" type="number" step="0.0001" min="0.0001" placeholder="39.00">
+                    <span class="sc-field-hint" data-i18n="manualRateHint"></span>
+                </label>
+
+                <section class="sc-custom-block is-hidden" id="customTargetFields">
+                    <p class="sc-eyebrow" data-i18n="customSectionTitle"></p>
+
+                    <div class="sc-inline-grid">
+                        <label class="sc-field" for="customTargetLabel">
+                            <span class="sc-field-label" data-i18n="customLabelLabel"></span>
+                            <input class="sc-input" id="customTargetLabel" name="customTargetLabel" type="text" maxlength="24" placeholder="Token">
+                        </label>
+
+                        <label class="sc-field" for="customTargetSymbol">
+                            <span class="sc-field-label" data-i18n="customSymbolLabel"></span>
+                            <input class="sc-input" id="customTargetSymbol" name="customTargetSymbol" type="text" maxlength="8" placeholder="¤">
+                        </label>
+                    </div>
+
+                    <label class="sc-field" for="customTargetPosition">
+                        <span class="sc-field-label" data-i18n="customPositionLabel"></span>
+                        <select class="sc-select" id="customTargetPosition" name="customTargetPosition"></select>
+                    </label>
+                </section>
+
+                <label class="sc-field" for="languageSelect">
+                    <span class="sc-field-label" data-i18n="languageLabel"></span>
+                    <select class="sc-select" id="languageSelect" name="language"></select>
+                </label>
+
+                <div class="sc-actions">
+                    <button class="sc-button sc-button--primary" type="submit" data-i18n="saveButton"></button>
+                    <button class="sc-button sc-button--secondary" id="openOptionsButton" type="button" data-i18n="openOptions"></button>
+                </div>
+
+                <p class="sc-status" id="statusMessage" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+
+    <script src="shared/constants.js"></script>
+    <script src="shared/currency.js"></script>
+    <script src="shared/format.js"></script>
+    <script src="shared/settings.js"></script>
+    <script src="shared/i18n.js"></script>
+    <script src="shared/site.js"></script>
+    <script src="shared/settings-page.js"></script>
+    <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Steam Converter",
+  "description": "Convert Steam and SteamDB prices with manual multi-currency rates.",
+  "version": "0.1.0",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://store.steampowered.com/*",
+    "https://steamdb.info/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://store.steampowered.com/*"
+      ],
+      "css": [
+        "styles/content.css"
+      ],
+      "js": [
+        "shared/constants.js",
+        "shared/currency.js",
+        "shared/format.js",
+        "shared/settings.js",
+        "shared/i18n.js",
+        "shared/dom-observer.js",
+        "shared/site.js",
+        "content/steam-content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://steamdb.info/*"
+      ],
+      "css": [
+        "styles/content.css"
+      ],
+      "js": [
+        "shared/constants.js",
+        "shared/currency.js",
+        "shared/format.js",
+        "shared/settings.js",
+        "shared/i18n.js",
+        "shared/dom-observer.js",
+        "shared/site.js",
+        "content/steamdb-content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+:root {
+    --sc-accent: #99d05b;
+    --sc-accent-strong: #d8ff9b;
+    --sc-surface: linear-gradient(135deg, rgba(14, 32, 52, 0.96), rgba(27, 72, 89, 0.95));
+    --sc-surface-muted: rgba(10, 22, 34, 0.72);
+    --sc-border: rgba(153, 208, 91, 0.35);
+    --sc-text: #eff6fb;
+    --sc-text-muted: #8d97a1;
+    --sc-shadow: 0 16px 32px rgba(0, 0, 0, 0.34);
+    --sc-font: "Aptos", "Segoe UI Variable Text", "Trebuchet MS", sans-serif;
+}
+
+.sc-converted-price {
+    color: var(--sc-accent);
+    font-weight: 700;
+}
+
+.sc-original-price {
+    color: var(--sc-text-muted);
+    font-size: 0.84em;
+}
+
+.sc-price-block {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.15;
+}
+
+.sc-settings-button {
+    font-family: var(--sc-font);
+    border: 1px solid var(--sc-border);
+    background: var(--sc-surface);
+    color: var(--sc-text);
+    box-shadow: var(--sc-shadow);
+}
+
+.sc-settings-button[data-unsupported="true"] {
+    border-color: rgba(255, 196, 84, 0.42);
+}
+
+.sc-floating-button {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 2147483646;
+    width: 156px;
+    border-radius: 18px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    cursor: pointer;
+    transition: transform 160ms ease, filter 160ms ease;
+}
+
+.sc-floating-button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+
+.sc-floating-button__title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.sc-floating-button__subtitle {
+    font-size: 11px;
+    color: rgba(239, 246, 251, 0.72);
+}
+
+.sc-header-button {
+    margin-left: 8px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+.sc-header-button__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--sc-accent-strong);
+    box-shadow: 0 0 0 5px rgba(216, 255, 155, 0.14);
+}
+
+@media (max-width: 640px) {
+    .sc-floating-button {
+        right: 12px;
+        bottom: 12px;
+        width: 142px;
+        padding: 10px 12px;
+    }
+}
