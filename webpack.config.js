@@ -111,6 +111,22 @@ module.exports = {
                 {
                     from: 'styles',
                     to: 'styles'
+                },
+                {
+                    from: 'icon16.png',
+                    to: 'icon16.png'
+                },
+                {
+                    from: 'icon32.png',
+                    to: 'icon32.png'
+                },
+                {
+                    from: 'icon48.png',
+                    to: 'icon48.png'
+                },
+                {
+                    from: 'icon128.png',
+                    to: 'icon128.png'
                 }
             ]
         })
