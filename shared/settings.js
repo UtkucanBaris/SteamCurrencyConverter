@@ -36,8 +36,10 @@
     }
 
     function normalizeRate(value, fallbackValue) {
-        const parsed = format && typeof format.normalizeNumber === 'function'
-            ? format.normalizeNumber(value)
+        const parsed = format && typeof format.normalizeRateInput === 'function'
+            ? format.normalizeRateInput(value)
+            : format && typeof format.normalizeNumber === 'function'
+                ? format.normalizeNumber(value)
             : null;
 
         if (parsed !== null && parsed > 0) {

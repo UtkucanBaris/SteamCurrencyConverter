@@ -7,6 +7,7 @@
 
     const BUTTON_ID = 'sc-steamdb-header-button';
     const DATASET_KEYS = namespace.constants.DATASET_KEYS;
+    const EXTENSION_PRICE_SELECTOR = '.sc-price-block, .sc-converted-price, .sc-original-price';
 
     let currentSettings = namespace.settings.getDefaultSettings();
 
@@ -28,12 +29,14 @@
     function getSourceHtml(element) {
         const originalHtml = element.dataset[DATASET_KEYS.originalHtml];
         const renderedHtml = element.dataset[DATASET_KEYS.renderedHtml];
+        const currentHtml = element.innerHTML;
+        const hasInjectedMarkup = namespace.format.containsInjectedPriceMarkup(currentHtml);
 
-        if (originalHtml && renderedHtml === element.innerHTML) {
+        if (originalHtml && (renderedHtml === currentHtml || hasInjectedMarkup)) {
             return originalHtml;
         }
 
-        return element.innerHTML;
+        return hasInjectedMarkup ? null : currentHtml;
     }
 
     function restoreOriginalHtml(element) {
@@ -45,6 +48,29 @@
 
         delete element.dataset[DATASET_KEYS.originalHtml];
         delete element.dataset[DATASET_KEYS.renderedHtml];
+    }
+
+    function isManagedPriceCell(element) {
+        return Boolean(
+            element
+            && (
+                element.dataset[DATASET_KEYS.originalHtml]
+                || element.dataset[DATASET_KEYS.renderedHtml]
+                || namespace.format.containsInjectedPriceMarkup(element.innerHTML)
+            )
+        );
+    }
+
+    function shouldConvertPriceCell(element) {
+        if (!element) {
+            return false;
+        }
+
+        if (isManagedPriceCell(element)) {
+            return true;
+        }
+
+        return !element.querySelector(EXTENSION_PRICE_SELECTOR);
     }
 
     function findPriceHeader() {
@@ -135,7 +161,12 @@
                 return;
             }
 
-            const detectedSourceCurrency = namespace.format.detectSourceCurrency(getSourceHtml(priceCell));
+            if (!shouldConvertPriceCell(priceCell)) {
+                return;
+            }
+
+            const sourceHtml = getSourceHtml(priceCell);
+            const detectedSourceCurrency = namespace.format.detectSourceCurrency(sourceHtml);
             const sourceAmount = detectedSourceCurrency
                 ? namespace.format.parseMinorUnits(priceCell.getAttribute('data-sort'), detectedSourceCurrency)
                 : null;
@@ -143,12 +174,11 @@
                 ? namespace.settings.getRate(currentSettings, detectedSourceCurrency, state.targetCurrency)
                 : null;
 
-            if (!state.canConvert || !detectedSourceCurrency || sourceAmount === null || sourceAmount === 0 || rate === null) {
+            if (!state.canConvert || sourceHtml === null || !detectedSourceCurrency || sourceAmount === null || rate === null) {
                 restoreOriginalHtml(priceCell);
                 return;
             }
 
-            const sourceHtml = getSourceHtml(priceCell);
             const convertedText = namespace.format.formatCurrency(
                 namespace.format.convertAmount(sourceAmount, rate),
                 state.targetProfile,

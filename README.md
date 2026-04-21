@@ -190,6 +190,8 @@ The project combines Steam and SteamDB price conversion into a single extension,
 
 The extension detects the source currency from the visible price text and converts it to the target you select.
 
+It keeps a single saved multiplier for the selected target currency. Unsupported, malformed, or unrecognized price text is skipped instead of being force-converted.
+
 That means:
 
 
@@ -355,6 +357,8 @@ npm run build:dev
 ### Overview
 
 Steam Currency Converter is a Chrome extension that detects prices on Steam and SteamDB and converts them into the target currency selected by the user.
+
+It uses a single saved multiplier for the selected target currency and skips unsupported or unrecognized price text.
 
 Key features:
 

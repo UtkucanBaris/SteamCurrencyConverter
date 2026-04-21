@@ -14,41 +14,108 @@
         return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
-    function toCanonicalNumericString(value) {
+    function containsInjectedPriceMarkup(value) {
+        if (typeof value !== 'string') {
+            return false;
+        }
+
+        return /sc-(?:converted|original)-price/.test(value);
+    }
+
+    function hasInvalidMinusPlacement(value) {
+        const minusMatches = String(value).match(/-/g) || [];
+
+        return minusMatches.length > 1 || (minusMatches.length === 1 && !String(value).startsWith('-'));
+    }
+
+    function isDigitsOnly(value) {
+        return /^\d+$/.test(value);
+    }
+
+    function hasValidThousandsGrouping(value, separator) {
+        const parts = String(value).split(separator);
+
+        if (parts.length === 0 || parts.some((part) => !part)) {
+            return false;
+        }
+
+        if (!/^\d{1,3}$/.test(parts[0])) {
+            return false;
+        }
+
+        return parts.slice(1).every((part) => /^\d{3}$/.test(part));
+    }
+
+    function toCanonicalNumericString(value, options) {
+        const formatOptions = options || {};
         const trimmed = String(value || '')
             .trim()
             .replace(/\s+/g, '')
-            .replace(/[^0-9,.-]/g, '')
-            .replace(/(?!^)-/g, '');
+            .replace(/[^0-9,.-]/g, '');
 
-        if (!trimmed || !/[0-9]/.test(trimmed)) {
+        if (!trimmed || !/[0-9]/.test(trimmed) || hasInvalidMinusPlacement(trimmed) || /[.,]{2,}/.test(trimmed)) {
             return '';
         }
 
         const lastCommaIndex = trimmed.lastIndexOf(',');
         const lastDotIndex = trimmed.lastIndexOf('.');
-        let decimalSeparator = null;
+        const absoluteValue = trimmed.startsWith('-') ? trimmed.slice(1) : trimmed;
 
         if (lastCommaIndex > -1 && lastDotIndex > -1) {
-            decimalSeparator = lastCommaIndex > lastDotIndex ? ',' : '.';
-        } else if (lastCommaIndex > -1) {
-            decimalSeparator = trimmed.length - lastCommaIndex - 1 <= 2 ? ',' : null;
-        } else if (lastDotIndex > -1) {
-            decimalSeparator = trimmed.length - lastDotIndex - 1 <= 2 ? '.' : null;
+            const decimalSeparator = lastCommaIndex > lastDotIndex ? ',' : '.';
+            const thousandsSeparator = decimalSeparator === ',' ? '.' : ',';
+            const decimalIndex = absoluteValue.lastIndexOf(decimalSeparator);
+            const integerPart = absoluteValue.slice(0, decimalIndex);
+            const fractionalPart = absoluteValue.slice(decimalIndex + 1);
+
+            if (
+                !fractionalPart
+                || !isDigitsOnly(fractionalPart)
+                || integerPart.includes(decimalSeparator)
+                || !hasValidThousandsGrouping(integerPart, thousandsSeparator)
+            ) {
+                return '';
+            }
+
+            return `${trimmed.startsWith('-') ? '-' : ''}${integerPart.replaceAll(thousandsSeparator, '')}.${fractionalPart}`;
         }
 
-        if (!decimalSeparator) {
-            return trimmed.replace(/[.,]/g, '');
+        const separators = [',', '.'].filter((separator) => absoluteValue.includes(separator));
+
+        if (separators.length === 0) {
+            return isDigitsOnly(absoluteValue) ? trimmed : '';
         }
 
-        const decimalIndex = trimmed.lastIndexOf(decimalSeparator);
-        const integerPart = trimmed.slice(0, decimalIndex).replace(/[.,]/g, '');
-        const fractionalPart = trimmed.slice(decimalIndex + 1).replace(/[.,]/g, '');
+        const separator = separators[0];
+        const parts = absoluteValue.split(separator);
 
-        return `${integerPart}.${fractionalPart}`;
+        if (parts.some((part) => !part || !isDigitsOnly(part))) {
+            return '';
+        }
+
+        if (parts.length === 1) {
+            return trimmed;
+        }
+
+        if (parts.length === 2) {
+            const integerPart = parts[0];
+            const fractionalPart = parts[1];
+
+            if (fractionalPart.length <= 2 || formatOptions.singleSeparatorMode === 'decimal') {
+                return `${trimmed.startsWith('-') ? '-' : ''}${integerPart}.${fractionalPart}`;
+            }
+
+            return `${trimmed.startsWith('-') ? '-' : ''}${integerPart}${fractionalPart}`;
+        }
+
+        if (!hasValidThousandsGrouping(absoluteValue, separator)) {
+            return '';
+        }
+
+        return `${trimmed.startsWith('-') ? '-' : ''}${absoluteValue.replaceAll(separator, '')}`;
     }
 
-    function normalizeNumber(value) {
+    function normalizeNumber(value, options) {
         if (typeof value === 'number') {
             return Number.isFinite(value) ? value : null;
         }
@@ -57,7 +124,7 @@
             return null;
         }
 
-        const normalized = toCanonicalNumericString(value);
+        const normalized = toCanonicalNumericString(value, options);
 
         if (!normalized) {
             return null;
@@ -65,6 +132,12 @@
 
         const parsed = Number.parseFloat(normalized);
         return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function normalizeRateInput(value) {
+        return normalizeNumber(value, {
+            singleSeparatorMode: 'decimal'
+        });
     }
 
     function buildMatchExpressions(sourceCurrency) {
@@ -149,7 +222,7 @@
     }
 
     function detectSourceCurrency(text) {
-        if (!currency || typeof currency.getAvailableSourceCurrencies !== 'function') {
+        if (!currency || typeof currency.getAvailableSourceCurrencies !== 'function' || containsInjectedPriceMarkup(text)) {
             return null;
         }
 
@@ -159,7 +232,7 @@
     }
 
     function parsePriceText(text, sourceCurrency) {
-        if (typeof text !== 'string') {
+        if (typeof text !== 'string' || containsInjectedPriceMarkup(text)) {
             return null;
         }
 
@@ -181,12 +254,18 @@
             return null;
         }
 
-        const amountInMinorUnits = Number.parseInt(String(value), 10);
+        const rawValue = String(value).trim();
+
+        if (!/^-?\d+$/.test(rawValue)) {
+            return null;
+        }
+
+        const amountInMinorUnits = Number.parseInt(rawValue, 10);
         const meta = currency && currency.getCurrencyMeta(sourceCurrency);
         const decimals = meta && Number.isFinite(meta.decimals) ? meta.decimals : 2;
         const divisor = 10 ** decimals;
 
-        if (!Number.isFinite(amountInMinorUnits)) {
+        if (!Number.isFinite(amountInMinorUnits) || amountInMinorUnits <= 0) {
             return null;
         }
 
@@ -234,11 +313,27 @@
 
     function formatExchangeRate(exchangeRate, language) {
         const locale = language === 'en' ? 'en-US' : 'tr-TR';
+        const safeRate = Number(exchangeRate);
+
+        if (!Number.isFinite(safeRate)) {
+            return '-';
+        }
+
+        let fractionDigits = 2;
+
+        for (let digits = 2; digits <= 6; digits += 1) {
+            if (Math.abs(safeRate - Number(safeRate.toFixed(digits))) < 1e-9) {
+                fractionDigits = digits;
+                break;
+            }
+
+            fractionDigits = digits;
+        }
 
         return new Intl.NumberFormat(locale, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }).format(exchangeRate);
+            minimumFractionDigits: fractionDigits,
+            maximumFractionDigits: fractionDigits
+        }).format(safeRate);
     }
 
     function formatOriginalAmount(amount, sourceCurrency, language) {
@@ -255,7 +350,9 @@
 
     return Object.freeze({
         escapeRegExp,
+        containsInjectedPriceMarkup,
         normalizeNumber,
+        normalizeRateInput,
         getPriceTokenRegex,
         getGlobalPriceTokenRegex,
         detectSourceCurrency,

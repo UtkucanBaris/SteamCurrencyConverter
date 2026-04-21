@@ -19,6 +19,14 @@
         '.bundle_final_package_price',
         '.match_price'
     ].join(', ');
+    const EXTENSION_PRICE_SELECTOR = '.sc-converted-price, .sc-original-price';
+    const NESTED_DLC_PRICE_SELECTOR = [
+        '.discount_final_price',
+        '.discount_original_price',
+        '.discount_block',
+        '.bundle_final_price_with_discount',
+        '.bundle_final_package_price'
+    ].join(', ');
 
     let currentSettings = namespace.settings.getDefaultSettings();
 
@@ -40,12 +48,14 @@
     function getSourceHtml(element) {
         const originalHtml = element.dataset[DATASET_KEYS.originalHtml];
         const renderedHtml = element.dataset[DATASET_KEYS.renderedHtml];
+        const currentHtml = element.innerHTML;
+        const hasInjectedMarkup = namespace.format.containsInjectedPriceMarkup(currentHtml);
 
-        if (originalHtml && renderedHtml === element.innerHTML) {
+        if (originalHtml && (renderedHtml === currentHtml || hasInjectedMarkup)) {
             return originalHtml;
         }
 
-        return element.innerHTML;
+        return hasInjectedMarkup ? null : currentHtml;
     }
 
     function restoreOriginalHtml(element) {
@@ -59,7 +69,46 @@
         delete element.dataset[DATASET_KEYS.renderedHtml];
     }
 
+    function isManagedElement(element) {
+        return Boolean(
+            element
+            && (
+                element.dataset[DATASET_KEYS.originalHtml]
+                || element.dataset[DATASET_KEYS.renderedHtml]
+                || namespace.format.containsInjectedPriceMarkup(element.innerHTML)
+            )
+        );
+    }
+
+    function isNestedTarget(element) {
+        return Boolean(element.querySelector(TARGET_SELECTORS));
+    }
+
+    function shouldConvertElement(element) {
+        if (!element) {
+            return false;
+        }
+
+        if (isManagedElement(element)) {
+            return true;
+        }
+
+        if (element.closest(EXTENSION_PRICE_SELECTOR)) {
+            return false;
+        }
+
+        if (element.matches('.game_area_dlc_price') && element.querySelector(NESTED_DLC_PRICE_SELECTOR)) {
+            return false;
+        }
+
+        return !isNestedTarget(element);
+    }
+
     function convertElement(element, state) {
+        if (!shouldConvertElement(element)) {
+            return;
+        }
+
         if (!state.canConvert) {
             restoreOriginalHtml(element);
             return;
@@ -69,7 +118,7 @@
         const pricePattern = namespace.format.getGlobalPriceTokenRegex();
         let changed = false;
 
-        if (!pricePattern) {
+        if (!pricePattern || sourceHtml === null) {
             return;
         }
 

@@ -95,50 +95,78 @@
         elements.customTargetFields.classList.toggle('is-hidden', targetCurrency !== 'CUSTOM');
     }
 
+    function getRawCustomTarget(elements, baseSettings) {
+        return {
+            label: elements.customLabelInput ? elements.customLabelInput.value : baseSettings.customTarget.label,
+            symbol: elements.customSymbolInput ? elements.customSymbolInput.value : baseSettings.customTarget.symbol,
+            position: elements.customPositionSelect ? elements.customPositionSelect.value : baseSettings.customTarget.position
+        };
+    }
+
     function createDraftSettings(baseSettings, elements) {
         return namespace.settings.normalizeSettings({
             ...baseSettings,
             language: elements.languageSelect ? elements.languageSelect.value : baseSettings.language,
             targetCurrency: elements.targetSelect ? elements.targetSelect.value : baseSettings.targetCurrency,
-            customTarget: {
-                label: elements.customLabelInput ? elements.customLabelInput.value : baseSettings.customTarget.label,
-                symbol: elements.customSymbolInput ? elements.customSymbolInput.value : baseSettings.customTarget.symbol,
-                position: elements.customPositionSelect ? elements.customPositionSelect.value : baseSettings.customTarget.position
-            }
+            customTarget: getRawCustomTarget(elements, baseSettings)
         });
     }
 
-    function getConfiguredRateCount(settings) {
+    function getSavedRateValue(settings) {
         const safeSettings = namespace.settings.normalizeSettings(settings);
 
-        return namespace.settings.getRate(safeSettings, safeSettings.sourceCurrency, safeSettings.targetCurrency) !== null ? 1 : 0;
+        return namespace.settings.getRate(safeSettings, safeSettings.sourceCurrency, safeSettings.targetCurrency);
     }
 
-    function updateDynamicSummary(elements, settings) {
-        const targetLabel = settings.targetCurrency === 'CUSTOM'
-            ? `${settings.customTarget.label} (${settings.customTarget.symbol})`
-            : settings.targetCurrency;
-        const rateValue = namespace.settings.getRate(settings, settings.sourceCurrency, settings.targetCurrency);
+    function getDraftRateValue(rawRateValue) {
+        const normalized = typeof namespace.format.normalizeRateInput === 'function'
+            ? namespace.format.normalizeRateInput(rawRateValue)
+            : namespace.format.normalizeNumber(rawRateValue);
+
+        return normalized !== null && normalized > 0 ? normalized : null;
+    }
+
+    function getDraftRateInputValue(rawRateInputValue, settings) {
+        if (rawRateInputValue !== null) {
+            return rawRateInputValue;
+        }
+
+        const savedRateValue = getSavedRateValue(settings);
+        return savedRateValue === null ? '' : String(savedRateValue);
+    }
+
+    function updateDynamicSummary(elements, settings, overrides) {
+        const safeSettings = namespace.settings.normalizeSettings(settings);
+        const summaryOverrides = overrides || {};
+        const customTarget = summaryOverrides.rawCustomTarget || safeSettings.customTarget;
+        const targetLabel = safeSettings.targetCurrency === 'CUSTOM'
+            ? `${String(customTarget.label || '').trim() || '-'} (${String(customTarget.symbol || '').trim() || '-'})`
+            : safeSettings.targetCurrency;
+        const hasRateOverride = Object.prototype.hasOwnProperty.call(summaryOverrides, 'rateValue')
+            && summaryOverrides.rateValue !== undefined;
+        const rateValue = hasRateOverride
+            ? summaryOverrides.rateValue
+            : getSavedRateValue(safeSettings);
         const rateLabel = rateValue === null
-            ? '—'
-            : namespace.format.formatExchangeRate(rateValue, settings.language);
+            ? '-'
+            : namespace.format.formatExchangeRate(rateValue, safeSettings.language);
 
         if (elements.pairPreview) {
-            elements.pairPreview.textContent = namespace.i18n.t(settings.language, 'pairPreview', {
+            elements.pairPreview.textContent = namespace.i18n.t(safeSettings.language, 'pairPreview', {
                 target: targetLabel
             });
         }
 
         if (elements.ratePreview) {
-            elements.ratePreview.textContent = namespace.i18n.t(settings.language, 'ratePreview', {
+            elements.ratePreview.textContent = namespace.i18n.t(safeSettings.language, 'ratePreview', {
                 rate: rateLabel
             });
         }
 
         if (elements.supportMessage) {
             elements.supportMessage.textContent = rateValue === null
-                ? namespace.i18n.t(settings.language, 'statusNeedsRate')
-                : namespace.i18n.t(settings.language, 'statusReady');
+                ? namespace.i18n.t(safeSettings.language, 'statusNeedsRate')
+                : namespace.i18n.t(safeSettings.language, 'statusReady');
         }
     }
 
@@ -163,20 +191,21 @@
         }
 
         if (elements.customLabelInput) {
-            elements.customLabelInput.value = safeSettings.customTarget.label;
+            elements.customLabelInput.value = (renderOptions.rawCustomTarget || safeSettings.customTarget).label;
         }
 
         if (elements.customSymbolInput) {
-            elements.customSymbolInput.value = safeSettings.customTarget.symbol;
+            elements.customSymbolInput.value = (renderOptions.rawCustomTarget || safeSettings.customTarget).symbol;
         }
 
         if (elements.customPositionSelect) {
-            elements.customPositionSelect.value = safeSettings.customTarget.position;
+            elements.customPositionSelect.value = (renderOptions.rawCustomTarget || safeSettings.customTarget).position;
         }
 
         if (elements.rateInput) {
-            const rateValue = namespace.settings.getRate(safeSettings, safeSettings.sourceCurrency, safeSettings.targetCurrency);
-            elements.rateInput.value = rateValue === null ? '' : String(rateValue);
+            elements.rateInput.value = Object.prototype.hasOwnProperty.call(renderOptions, 'rateInputValue')
+                ? renderOptions.rateInputValue
+                : getDraftRateInputValue(null, safeSettings);
         }
 
         if (elements.pageBadge) {
@@ -186,7 +215,12 @@
             );
         }
 
-        updateDynamicSummary(elements, safeSettings);
+        updateDynamicSummary(elements, safeSettings, {
+            rawCustomTarget: renderOptions.rawCustomTarget,
+            rateValue: Object.prototype.hasOwnProperty.call(renderOptions, 'rateValue')
+                ? renderOptions.rateValue
+                : undefined
+        });
 
         if (renderOptions.statusKey) {
             showStatus(elements, namespace.i18n.t(safeSettings.language, renderOptions.statusKey), renderOptions.statusTone);
@@ -206,6 +240,8 @@
         }
 
         let currentSettings = await namespace.settings.getSettings();
+        let draftRateInputValue = null;
+
         renderPage(documentNode, elements, currentSettings, pageType, { clearStatus: true });
 
         if (elements.openOptionsButton) {
@@ -216,6 +252,7 @@
 
         function renderDraft() {
             const draftSettings = createDraftSettings(currentSettings, elements);
+            const rawCustomTarget = getRawCustomTarget(elements, currentSettings);
 
             renderPage(
                 documentNode,
@@ -223,7 +260,12 @@
                 draftSettings,
                 pageType,
                 {
-                    clearStatus: true
+                    clearStatus: true,
+                    rawCustomTarget,
+                    rateInputValue: getDraftRateInputValue(draftRateInputValue, draftSettings),
+                    rateValue: draftRateInputValue === null
+                        ? getSavedRateValue(draftSettings)
+                        : getDraftRateValue(draftRateInputValue)
                 }
             );
         }
@@ -242,38 +284,47 @@
 
         if (elements.rateInput) {
             elements.rateInput.addEventListener('input', () => {
-                const draftSettings = createDraftSettings(currentSettings, elements);
-                const draftRate = namespace.format.normalizeNumber(elements.rateInput.value);
-                const previewSettings = namespace.settings.normalizeSettings({
-                    ...draftSettings,
-                    rates: {
-                        ...currentSettings.rates,
-                        [draftSettings.targetCurrency]: draftRate
-                    }
+                draftRateInputValue = elements.rateInput.value;
+                updateDynamicSummary(elements, createDraftSettings(currentSettings, elements), {
+                    rawCustomTarget: getRawCustomTarget(elements, currentSettings),
+                    rateValue: getDraftRateValue(draftRateInputValue)
                 });
-
-                updateDynamicSummary(elements, previewSettings);
                 showStatus(elements, '', 'neutral');
             });
         }
 
         if (elements.customLabelInput) {
             elements.customLabelInput.addEventListener('input', () => {
-                updateDynamicSummary(elements, createDraftSettings(currentSettings, elements));
+                updateDynamicSummary(elements, createDraftSettings(currentSettings, elements), {
+                    rawCustomTarget: getRawCustomTarget(elements, currentSettings),
+                    rateValue: draftRateInputValue === null
+                        ? getSavedRateValue(createDraftSettings(currentSettings, elements))
+                        : getDraftRateValue(draftRateInputValue)
+                });
                 showStatus(elements, '', 'neutral');
             });
         }
 
         if (elements.customSymbolInput) {
             elements.customSymbolInput.addEventListener('input', () => {
-                updateDynamicSummary(elements, createDraftSettings(currentSettings, elements));
+                updateDynamicSummary(elements, createDraftSettings(currentSettings, elements), {
+                    rawCustomTarget: getRawCustomTarget(elements, currentSettings),
+                    rateValue: draftRateInputValue === null
+                        ? getSavedRateValue(createDraftSettings(currentSettings, elements))
+                        : getDraftRateValue(draftRateInputValue)
+                });
                 showStatus(elements, '', 'neutral');
             });
         }
 
         if (elements.customPositionSelect) {
             elements.customPositionSelect.addEventListener('change', () => {
-                updateDynamicSummary(elements, createDraftSettings(currentSettings, elements));
+                updateDynamicSummary(elements, createDraftSettings(currentSettings, elements), {
+                    rawCustomTarget: getRawCustomTarget(elements, currentSettings),
+                    rateValue: draftRateInputValue === null
+                        ? getSavedRateValue(createDraftSettings(currentSettings, elements))
+                        : getDraftRateValue(draftRateInputValue)
+                });
                 showStatus(elements, '', 'neutral');
             });
         }
@@ -282,14 +333,16 @@
             event.preventDefault();
 
             const draftSettings = createDraftSettings(currentSettings, elements);
-            const nextRate = namespace.format.normalizeNumber(elements.rateInput ? elements.rateInput.value : '');
+            const nextRate = typeof namespace.format.normalizeRateInput === 'function'
+                ? namespace.format.normalizeRateInput(elements.rateInput ? elements.rateInput.value : '')
+                : namespace.format.normalizeNumber(elements.rateInput ? elements.rateInput.value : '');
 
-            if (draftSettings.targetCurrency === 'CUSTOM' && !draftSettings.customTarget.label.trim()) {
+            if (draftSettings.targetCurrency === 'CUSTOM' && !getRawCustomTarget(elements, currentSettings).label.trim()) {
                 showStatus(elements, namespace.i18n.t(elements.languageSelect.value, 'invalidCustomLabelMessage'), 'error');
                 return;
             }
 
-            if (draftSettings.targetCurrency === 'CUSTOM' && !draftSettings.customTarget.symbol.trim()) {
+            if (draftSettings.targetCurrency === 'CUSTOM' && !getRawCustomTarget(elements, currentSettings).symbol.trim()) {
                 showStatus(elements, namespace.i18n.t(elements.languageSelect.value, 'invalidCustomSymbolMessage'), 'error');
                 return;
             }
@@ -308,6 +361,7 @@
                     [draftSettings.targetCurrency]: nextRate
                 }
             });
+            draftRateInputValue = null;
 
             renderPage(documentNode, elements, currentSettings, pageType, {
                 statusKey: 'savedMessage',
